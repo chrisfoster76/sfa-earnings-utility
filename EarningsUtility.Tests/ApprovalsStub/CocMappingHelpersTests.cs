@@ -32,4 +32,19 @@ public class CocMappingHelpersTests
     {
         Assert.Equal("Unknown", CocMappingHelpers.DescribeChangeKinds("not json"));
     }
+
+    [Theory]
+    [InlineData("{\"changes\":[],\"pendingApprovalsExist\":true}", true)]
+    [InlineData("{\"changes\":[],\"pendingApprovalsExist\":false}", false)]
+    [InlineData("{\"changes\":[]}", false)]
+    public void TryParsePendingApprovalsExist_reads_the_flag_defaulting_to_false(string data, bool expected)
+    {
+        Assert.Equal(expected, CocMappingHelpers.TryParsePendingApprovalsExist(data));
+    }
+
+    [Fact]
+    public void TryParsePendingApprovalsExist_is_null_when_the_data_is_not_json()
+    {
+        Assert.Null(CocMappingHelpers.TryParsePendingApprovalsExist("not json"));
+    }
 }

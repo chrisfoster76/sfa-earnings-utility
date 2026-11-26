@@ -21,7 +21,7 @@ public static class StubMappingRequestBuilder
         new PriceRecord { TrainingPrice = "15000.00", AssessmentPrice = "2000.00", EffectiveFrom = "2026-08-01" }
     };
 
-    public static StubMappingRequest Build(Guid learningKey, IReadOnlyDictionary<CocChangeKind, CocOutcome> outcomes)
+    public static StubMappingRequest Build(Guid learningKey, IReadOnlyDictionary<CocChangeKind, CocOutcome> outcomes, bool pendingApprovalsExist = false)
     {
         // Leading slash matters: das-api-stub matches on the literal request path, and a real
         // incoming request path always starts with "/".
@@ -42,7 +42,8 @@ public static class StubMappingRequestBuilder
             Body = new ApprovalsResult
             {
                 Changes = changes,
-                Prices = outcomes.ContainsKey(CocChangeKind.Price) ? SamplePriceSchedule : null
+                Prices = outcomes.ContainsKey(CocChangeKind.Price) ? SamplePriceSchedule : null,
+                PendingApprovalsExist = pendingApprovalsExist
             }
         };
     }

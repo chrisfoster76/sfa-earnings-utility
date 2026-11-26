@@ -17,4 +17,8 @@ public class ApprovalsResult
     [JsonPropertyName("prices")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<PriceRecord>? Prices { get; init; }
+
+    // Whether the learner still has changes pending employer approval from earlier asks (FLP-2230)
+    [JsonPropertyName("pendingApprovalsExist")]
+    public bool PendingApprovalsExist { get; init; }
 }

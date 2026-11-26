@@ -137,4 +137,36 @@ public class StubMappingRequestBuilderTests
 
         Assert.Equal(["Prices", "StartDate", "PlannedEndDate"], request.Body.Changes.Select(c => c.ChangeType));
     }
+
+    [Fact]
+    public void Build_reports_no_other_approvals_pending_by_default()
+    {
+        var request = StubMappingRequestBuilder.Build(Guid.NewGuid(), Outcomes((CocChangeKind.PlannedEndDate, CocOutcome.AutoApproved)));
+
+        Assert.False(request.Body.PendingApprovalsExist);
+    }
+
+    [Fact]
+    public void Build_reports_other_approvals_pending_when_asked()
+    {
+        var request = StubMappingRequestBuilder.Build(
+            Guid.NewGuid(),
+            Outcomes((CocChangeKind.PlannedEndDate, CocOutcome.AutoApproved)),
+            pendingApprovalsExist: true);
+
+        Assert.True(request.Body.PendingApprovalsExist);
+    }
+
+    [Theory]
+    [InlineData(true, "\"pendingApprovalsExist\":true")]
+    [InlineData(false, "\"pendingApprovalsExist\":false")]
+    public void Build_writes_pendingApprovalsExist_in_camelCase_whatever_its_value(bool pendingApprovalsExist, string expectedJson)
+    {
+        var request = StubMappingRequestBuilder.Build(
+            Guid.NewGuid(),
+            Outcomes((CocChangeKind.PlannedEndDate, CocOutcome.AutoApproved)),
+            pendingApprovalsExist);
+
+        Assert.Contains(expectedJson, System.Text.Json.JsonSerializer.Serialize(request.Body));
+    }
 }

@@ -153,11 +153,11 @@ public static class CocMappingsScreen
         }
         else
         {
-            var (learningKey, outcomes) = collected.Value;
+            var (learningKey, outcomes, pendingApprovalsExist) = collected.Value;
             try
             {
-                await stubClient.RegisterApproval(learningKey, outcomes);
-                ConsoleWriter.WriteColor($"Registered approvals/{learningKey} as {DescribeOutcomes(outcomes)}.", ConsoleColor.Green);
+                await stubClient.RegisterApproval(learningKey, outcomes, pendingApprovalsExist);
+                ConsoleWriter.WriteColor($"Registered approvals/{learningKey} as {DescribeOutcomes(outcomes, pendingApprovalsExist)}.", ConsoleColor.Green);
             }
             catch (HttpRequestException ex)
             {
@@ -206,10 +206,12 @@ public static class CocMappingsScreen
                     break;
                 }
 
+                var pendingApprovalsExist = CocSetupPrompts.CollectPendingApprovalsExist();
+
                 try
                 {
-                    await stubClient.RegisterApproval(learningKey.Value, outcomes);
-                    ConsoleWriter.WriteColor($"Updated {mapping.Url} to {DescribeOutcomes(outcomes)}.", ConsoleColor.Green);
+                    await stubClient.RegisterApproval(learningKey.Value, outcomes, pendingApprovalsExist);
+                    ConsoleWriter.WriteColor($"Updated {mapping.Url} to {DescribeOutcomes(outcomes, pendingApprovalsExist)}.", ConsoleColor.Green);
                 }
                 catch (HttpRequestException ex)
                 {
@@ -243,8 +245,9 @@ public static class CocMappingsScreen
         PromptContinue();
     }
 
-    private static string DescribeOutcomes(IReadOnlyDictionary<CocChangeKind, CocOutcome> outcomes) =>
-        string.Join(", ", outcomes.OrderBy(kv => kv.Key).Select(kv => $"{kv.Key} -> {kv.Value.ToApprovalStatus()}"));
+    private static string DescribeOutcomes(IReadOnlyDictionary<CocChangeKind, CocOutcome> outcomes, bool pendingApprovalsExist) =>
+        string.Join(", ", outcomes.OrderBy(kv => kv.Key).Select(kv => $"{kv.Key} -> {kv.Value.ToApprovalStatus()}"))
+        + $", other approvals pending = {pendingApprovalsExist}";
 
     private static void PromptContinue()
     {
@@ -549,6 +552,10 @@ public static class CocMappingsScreen
             foreach (var change in changes)
                 lines.Add(($"  {change.ChangeType,-10} {change.ApprovalStatus}", ConsoleColor.Gray));
         }
+
+        var pendingApprovalsExist = CocMappingHelpers.TryParsePendingApprovalsExist(mapping.Data);
+        if (pendingApprovalsExist != null)
+            lines.Add(($"Other approvals pending: {(pendingApprovalsExist.Value ? "yes" : "no")}", pendingApprovalsExist.Value ? ConsoleColor.Yellow : ConsoleColor.Gray));
 
         var prices = CocMappingHelpers.TryParsePrices(mapping.Data);
         if (prices is { Count: > 0 })

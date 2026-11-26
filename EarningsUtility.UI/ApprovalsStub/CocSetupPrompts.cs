@@ -8,7 +8,7 @@ namespace EarningsUtility.UI.ApprovalsStub;
 public static class CocSetupPrompts
 {
     /// <summary>Returns null if the change-kind or any outcome selection was cancelled (Escape).</summary>
-    public static (Guid LearningKey, Dictionary<CocChangeKind, CocOutcome> Outcomes)? Collect()
+    public static (Guid LearningKey, Dictionary<CocChangeKind, CocOutcome> Outcomes, bool PendingApprovalsExist)? Collect()
     {
         Guid learningKey;
         while (true)
@@ -27,7 +27,15 @@ public static class CocSetupPrompts
             return null;
 
         var outcomes = CollectOutcomes(changeKinds);
-        return outcomes == null ? null : (learningKey, outcomes);
+        return outcomes == null ? null : (learningKey, outcomes, CollectPendingApprovalsExist());
+    }
+
+    /// <summary>Whether Approvals should report other changes still pending employer approval for this learner (FLP-2230).</summary>
+    public static bool CollectPendingApprovalsExist()
+    {
+        ConsoleWriter.WriteColor("Are other changes still pending employer approval for this learner? y/N: ", ConsoleColor.White, newLine: false);
+        var input = Console.ReadLine()?.Trim();
+        return string.Equals(input, "y", StringComparison.OrdinalIgnoreCase) || string.Equals(input, "yes", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>

@@ -210,8 +210,8 @@ namespace EarningsUtility.UI
                 // note that would currently overwrite rather than merge, since the request body
                 // is the whole mapping, not a per-field patch).
                 var outcomes = changeKinds.ToDictionary(k => k, _ => outcome);
-                await stubClient.RegisterApproval(learningKey, outcomes);
-                WriteColor($"Registered approvals/{learningKey} as {string.Join(" + ", changeKinds)} -> {outcome.ToApprovalStatus()}.", ConsoleColor.Green);
+                await stubClient.RegisterApproval(learningKey, outcomes, cliOptions.PendingApprovalsExist);
+                WriteColor($"Registered approvals/{learningKey} as {string.Join(" + ", changeKinds)} -> {outcome.ToApprovalStatus()}, other approvals pending = {cliOptions.PendingApprovalsExist}.", ConsoleColor.Green);
                 return 0;
             }
             catch (HttpRequestException ex)

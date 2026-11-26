@@ -23,6 +23,7 @@ public class CliOptions
     public string? NewValue { get; init; }
     public string? Prices { get; init; }
     public bool All { get; init; }
+    public bool PendingApprovalsExist { get; init; }
 
     /// <summary>
     /// "approve" when --action is omitted, so every existing script/CI call site that predates
@@ -44,7 +45,11 @@ public class CliOptions
         // below runs, so it can't be swallowed as another flag's value or dropped for being
         // the last element.
         var all = args.Any(a => a.Equals("--all", StringComparison.OrdinalIgnoreCase));
-        var remainingArgs = args.Where(a => !a.Equals("--all", StringComparison.OrdinalIgnoreCase)).ToArray();
+        var pendingApprovalsExist = args.Any(a => a.Equals("--pending-approvals-exist", StringComparison.OrdinalIgnoreCase));
+        var remainingArgs = args
+            .Where(a => !a.Equals("--all", StringComparison.OrdinalIgnoreCase)
+                        && !a.Equals("--pending-approvals-exist", StringComparison.OrdinalIgnoreCase))
+            .ToArray();
 
         var values = ParseFlags(remainingArgs);
 
@@ -68,7 +73,8 @@ public class CliOptions
             OldValue = values.GetValueOrDefault("--old"),
             NewValue = values.GetValueOrDefault("--new"),
             Prices = values.GetValueOrDefault("--prices"),
-            All = all
+            All = all,
+            PendingApprovalsExist = pendingApprovalsExist
         };
     }
 

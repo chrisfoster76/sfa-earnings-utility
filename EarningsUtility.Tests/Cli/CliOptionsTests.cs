@@ -157,6 +157,32 @@ public class CliOptionsTests
     }
 
     [Fact]
+    public void Parse_reads_pending_approvals_exist_flag()
+    {
+        var options = CliOptions.Parse(
+            ["--action", "coc-setup", "--env", "demo", "--pending-approvals-exist", "--outcome", "approved"]);
+
+        Assert.True(options.PendingApprovalsExist);
+        Assert.Equal("approved", options.Outcome);
+    }
+
+    [Fact]
+    public void Parse_PendingApprovalsExist_is_false_when_flag_not_given()
+    {
+        var options = CliOptions.Parse(["--action", "coc-setup", "--env", "demo", "--outcome", "approved"]);
+
+        Assert.False(options.PendingApprovalsExist);
+    }
+
+    [Fact]
+    public void Parse_pending_approvals_exist_flag_at_the_end_of_args_is_still_detected()
+    {
+        var options = CliOptions.Parse(["--action", "coc-setup", "--env", "demo", "--pending-approvals-exist"]);
+
+        Assert.True(options.PendingApprovalsExist);
+    }
+
+    [Fact]
     public void Parse_reads_coc_event_flags()
     {
         var learningKey = Guid.NewGuid();

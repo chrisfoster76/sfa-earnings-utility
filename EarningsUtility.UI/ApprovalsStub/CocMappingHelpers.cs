@@ -40,6 +40,18 @@ public static class CocMappingHelpers
         }
     }
 
+    public static bool? TryParsePendingApprovalsExist(string data)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<ApprovalsResult>(data, ParseOptions)?.PendingApprovalsExist;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
     public static ApprovalFieldChange? TryParseFirstChange(string data) => TryParseChanges(data)?.FirstOrDefault();
 
     private static readonly (string ChangeType, string Label)[] KnownChangeKinds =
