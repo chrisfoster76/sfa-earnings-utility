@@ -122,6 +122,13 @@ namespace EarningsUtility.UI
                             await ApprovalPublisher.Publish(endpointInstance, request);
                             break;
 
+                        case Menu.Action.LegacyApprove:
+                            var legacyRequest = ApprovalPrompts.CollectLegacyApprenticeship();
+                            Console.WriteLine();
+                            WriteColor("Sending...", ConsoleColor.DarkGray);
+                            await ApprovalPublisher.PublishLegacyApprenticeship(endpointInstance, legacyRequest);
+                            break;
+
                         case Menu.Action.CocMaintain:
                             stubClient ??= CreateApprovalsStubClient(appSettings, selectedEnvName);
                             if (stubClient == null) break;

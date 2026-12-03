@@ -11,4 +11,6 @@ public record ApprovalRequest(
     LearningType LearningType,
     long Ukprn,
     string TrainingCode,
-    long? TransferSenderId);
+    long? TransferSenderId,
+    DateTime? StartDate = null,
+    DateTime? DateOfBirth = null);

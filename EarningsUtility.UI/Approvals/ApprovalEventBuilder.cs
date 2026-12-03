@@ -5,8 +5,15 @@ namespace EarningsUtility.UI.Approvals;
 
 public static class ApprovalEventBuilder
 {
+    private static readonly DateTime DefaultStartDate = new(2025, 8, 1);
+    private static readonly DateTime DefaultEndDate = new(2026, 7, 31);
+    private static readonly DateTime DefaultDateOfBirth = new(2005, 1, 14);
+
     public static ApprenticeshipCreatedEvent Build(ApprovalRequest request)
     {
+        var startDate = request.StartDate ?? DefaultStartDate;
+        var endDate = request.StartDate?.AddYears(1) ?? DefaultEndDate;
+
         return new ApprenticeshipCreatedEvent
         {
             LearningType = request.LearningType,
@@ -16,13 +23,13 @@ public static class ApprovalEventBuilder
             ApprenticeshipHashedId = "XYZ123",
             Uln = request.Uln,
             ProviderId = request.Ukprn,
-            DateOfBirth = DateTime.Parse("2005-01-14"),
+            DateOfBirth = request.DateOfBirth ?? DefaultDateOfBirth,
             FirstName = "John",
             LastName = "Smith",
             IsOnFlexiPaymentPilot = true,
-            ActualStartDate = DateTime.Parse("2025-08-01"),
-            StartDate = DateTime.Parse("2025-08-01"),
-            EndDate = DateTime.Parse("2026-07-31"),
+            ActualStartDate = startDate,
+            StartDate = startDate,
+            EndDate = endDate,
             TrainingCode = request.TrainingCode,
             TrainingCourseVersion = "",
             TrainingCourseOption = "",
@@ -37,8 +44,8 @@ public static class ApprovalEventBuilder
                     Cost = 30000,
                     EndPointAssessmentPrice = 5000,
                     TrainingPrice = 25000,
-                    FromDate = DateTime.Parse("2025-08-01"),
-                    ToDate = DateTime.Parse("2026-07-31"),
+                    FromDate = startDate,
+                    ToDate = endDate,
                 }
             }
         };

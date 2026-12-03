@@ -6,6 +6,7 @@ public static class Menu
     public enum Action
     {
         Approve,
+        LegacyApprove,
         CocMaintain,
         CocEvent,
         Exit
@@ -24,6 +25,7 @@ public static class Menu
         var labels = new[]
         {
             "Approve a learning (as-is)",
+            "Create a legacy apprenticeship (Approvals only, no SLD)",
             "Maintain Change-of-Circs approval mappings",
             "Publish a Change-of-Circs event (Approved/Rejected)"
         };

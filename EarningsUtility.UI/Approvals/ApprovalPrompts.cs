@@ -17,6 +17,19 @@ public static class ApprovalPrompts
             ConsoleWriter.WriteColor("Invalid selection, please enter 1 or 2.", ConsoleColor.Red);
         }
 
+        return CollectCommonFields(learningType);
+    }
+
+    public static ApprovalRequest CollectLegacyApprenticeship()
+    {
+        var request = CollectCommonFields(LearningType.Apprenticeship);
+        var startDate = ReadDate("Enter the Start Date (yyyy-MM-dd): ");
+        var dateOfBirth = ReadDate("Enter the learner's Date of Birth (yyyy-MM-dd): ");
+        return request with { StartDate = startDate, DateOfBirth = dateOfBirth };
+    }
+
+    private static ApprovalRequest CollectCommonFields(LearningType learningType)
+    {
         ConsoleWriter.WriteColor("Enter the learner's ULN: ", ConsoleColor.White, newLine: false);
         var uln = Console.ReadLine() ?? string.Empty;
 
@@ -53,5 +66,16 @@ public static class ApprovalPrompts
         long? transferSenderId = long.TryParse(transferSenderInput, out var ts) ? ts : null;
 
         return new ApprovalRequest(uln, employerAccountId, employerType, apprenticeshipId, learningType, ukprn, trainingCode, transferSenderId);
+    }
+
+    private static DateTime ReadDate(string prompt)
+    {
+        while (true)
+        {
+            ConsoleWriter.WriteColor(prompt, ConsoleColor.White, newLine: false);
+            if (DateInputParser.TryParse(Console.ReadLine(), out var date))
+                return date;
+            ConsoleWriter.WriteColor($"Invalid date, please use {DateInputParser.Format}.", ConsoleColor.Red);
+        }
     }
 }
